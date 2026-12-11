@@ -45,17 +45,50 @@ export const App: React.FC = () => {
 
   const scrollToSection = useCallback(
     (sectionId: string) => {
+      const performScroll = () => {
+        const el =
+          sectionId === 'cost-calculator'
+            ? document.getElementById('cost-calculator-card') ||
+              document.getElementById(sectionId)
+            : document.getElementById(sectionId)
+
+        if (!el) return false
+
+        if (sectionId === 'cost-calculator') {
+          const rect = el.getBoundingClientRect()
+          const targetY =
+            rect.top +
+            window.scrollY +
+            rect.height / 2 -
+            window.innerHeight / 2
+          const maxScrollY = Math.max(
+            0,
+            document.documentElement.scrollHeight - window.innerHeight
+          )
+          window.scrollTo({
+            top: Math.max(0, Math.min(targetY, maxScrollY)),
+            behavior: 'smooth',
+          })
+        } else {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+        return true
+      }
+
       if (currentPath !== '/') {
         window.history.pushState({}, '', '/')
         setCurrentPath('/')
-        window.setTimeout(() => {
-          const el = document.getElementById(sectionId)
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }, 120)
+        let attempts = 0
+        const waitForTarget = () => {
+          if (performScroll() || attempts >= 18) return
+          attempts += 1
+          window.setTimeout(waitForTarget, 40)
+        }
+        window.setTimeout(waitForTarget, 60)
         return
       }
-      const el = document.getElementById(sectionId)
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+      performScroll()
     },
     [currentPath]
   )

@@ -330,15 +330,26 @@ export const BentoPlatform: React.FC<BentoPlatformProps> = ({
       : ''
 
   return (
-    <section id="platform-suite" className="py-20 sm:py-28 bg-[#F8FAFC]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="platform-suite"
+      className="relative overflow-hidden py-20 sm:py-28 bg-[#F8FAFC]"
+    >
+      {/* Background Corner Graphic (Top-Left, 3/4 Visible, 25% Opacity) */}
+      <img
+        src="/images/frame-50.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute top-0 left-0 z-0 w-[420px] sm:w-[540px] lg:w-[660px] h-auto -translate-x-[13%] -translate-y-[13%] opacity-25"
+      />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.5 }}
-          className="max-w-2xl mb-12 sm:mb-14"
+          className="mb-12 sm:mb-14"
         >
           <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#0F1056]/10 px-3 py-1 mb-4">
             <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" />
@@ -346,10 +357,10 @@ export const BentoPlatform: React.FC<BentoPlatformProps> = ({
               Unified Operating System
             </span>
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-[#0F1056] leading-[1.35]">
+          <h2 className="max-w-2xl font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold text-[#0F1056] leading-[1.35]">
             Everything You Need to Scale Borderless Teams
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed">
+          <p className="mt-4 text-base md:text-[15px] lg:text-lg text-[#475569] leading-relaxed md:whitespace-nowrap">
             Replace fragmented local vendors with one intelligent operating system
             for global employment.
           </p>

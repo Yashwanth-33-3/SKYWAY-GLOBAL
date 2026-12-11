@@ -6,7 +6,6 @@ import {
   Briefcase,
   CheckCircle2,
   FileText,
-  Globe,
   Lock,
   ShieldAlert,
   Sparkles,
@@ -231,13 +230,12 @@ export const InteractiveModals: React.FC<InteractiveModalsProps> = ({
             {/* Login Modal */}
             {activeModal === 'login' && (
               <div className="space-y-5">
-                <div className="flex items-center gap-2.5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0F1056] text-white">
-                    <Globe className="w-4 h-4 text-[#6366F1]" />
-                  </div>
-                  <span className="font-display text-lg font-extrabold text-[#0F1056]">
-                    SKYWAY <span className="text-[#6366F1]">GLOBAL</span>
-                  </span>
+                <div className="flex items-center">
+                  <img
+                    src="/images/logo-navbar.png"
+                    alt="SKYWAY GLOBAL"
+                    className="h-10 sm:h-12 w-auto object-contain"
+                  />
                 </div>
 
                 <div>

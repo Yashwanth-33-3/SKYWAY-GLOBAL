@@ -54,9 +54,10 @@ export const CostCalculatorPreview: React.FC<CostCalculatorPreviewProps> = ({
   }
 
   return (
-    <section id="cost-calculator" className="py-14 sm:py-22 bg-[#F8FAFC]">
+    <section id="cost-calculator" className="py-14 sm:py-20 bg-[#F8FAFC]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
+          id="cost-calculator-card"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
