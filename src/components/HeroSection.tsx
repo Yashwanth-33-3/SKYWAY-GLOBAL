@@ -49,7 +49,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* H1 Headline */}
             <h1 className="font-display text-[1.55rem] sm:text-[2.15rem] lg:text-[2.15rem] xl:text-[2.5rem] font-extrabold tracking-[-0.025em] text-[#0F1056] leading-[1.15]">
               <span className="block whitespace-nowrap leading-[1.12]">
-                Hire Anyone, Anywhere.
+                Hire Anyone, Anywhere
               </span>
               <span className="block my-0.5">
                 <span className="inline-block py-0.5 text-[2.5rem] sm:text-[3.2rem] lg:text-[3.35rem] xl:text-[3.9rem] font-extrabold leading-[1.05] tracking-[-0.02em] bg-gradient-to-r from-[#0F1056] via-[#6366F1] to-[#4F46E5] bg-clip-text text-transparent">
@@ -57,7 +57,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </span>
               </span>
               <span className="inline-block whitespace-nowrap pb-1 leading-[1.15] bg-gradient-to-r from-[#0F1056] via-[#6366F1] to-[#4F46E5] bg-clip-text text-transparent">
-                Local Entities Required.
+                Local Entities Required
               </span>
             </h1>
 
