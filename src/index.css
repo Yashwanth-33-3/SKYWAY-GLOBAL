@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #0F1056;
+    background-color: #F8FAFC;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* Custom hairline border and subtle noise / grid utilities */
+.border-hairline {
+  border: 1px solid rgba(15, 16, 86, 0.08);
+}
+
+.border-hairline-dark {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Animated border beam effect */
+@keyframes borderBeamSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.border-beam-ring {
+  animation: borderBeamSpin 8s linear infinite;
+}
+
+/* Pause marquee on hover */
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Bento card hover pattern animations */
+@keyframes patternDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-48px, -48px, 0);
+  }
+}
+
+@keyframes patternDriftDiagonal {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(48px, -48px, 0);
+  }
+}
+
+@keyframes floatWave {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-12px, -10px, 0) scale(1.04);
+  }
+}
+
+@keyframes ledgerPulse {
+  0%, 100% {
+    transform: scaleY(0.55);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 0.85;
+  }
+}
+
+.animate-pattern-drift {
+  animation: patternDrift 7s linear infinite;
+}
+
+.animate-pattern-diagonal {
+  animation: patternDriftDiagonal 8s linear infinite;
+}
+
+.animate-float-wave {
+  animation: floatWave 5s ease-in-out infinite;
+}
+
+.animate-ledger-pulse {
+  animation: ledgerPulse 2.4s ease-in-out infinite;
+  transform-origin: bottom;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 16, 86, 0.18);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.55);
+}
