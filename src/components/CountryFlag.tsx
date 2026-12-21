@@ -137,6 +137,79 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
           <circle cx="12" cy="8" r="1.7" fill="#8B5A2B" />
         </svg>
       )
+    case 'FR':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect x="0" width="8" height="16" fill="#002395" />
+          <rect x="8" width="8" height="16" fill="#FFFFFF" />
+          <rect x="16" width="8" height="16" fill="#ED2939" />
+        </svg>
+      )
+    case 'IE':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect x="0" width="8" height="16" fill="#169B62" />
+          <rect x="8" width="8" height="16" fill="#FFFFFF" />
+          <rect x="16" width="8" height="16" fill="#FF883E" />
+        </svg>
+      )
+    case 'ES':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect y="0" width="24" height="4" fill="#AA151B" />
+          <rect y="4" width="24" height="8" fill="#F1BF00" />
+          <rect y="12" width="24" height="4" fill="#AA151B" />
+        </svg>
+      )
+    case 'PL':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect y="0" width="24" height="8" fill="#FFFFFF" />
+          <rect y="8" width="24" height="8" fill="#DC143C" />
+        </svg>
+      )
+    case 'CH':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect width="24" height="16" fill="#FF0000" />
+          <rect x="10.5" y="3" width="3" height="10" fill="#FFFFFF" />
+          <rect x="7" y="6.5" width="10" height="3" fill="#FFFFFF" />
+        </svg>
+      )
+    case 'SE':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect width="24" height="16" fill="#006AA7" />
+          <rect x="7" y="0" width="3" height="16" fill="#FECC00" />
+          <rect x="0" y="6.5" width="24" height="3" fill="#FECC00" />
+        </svg>
+      )
+    case 'KR':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect width="24" height="16" fill="#FFFFFF" />
+          <circle cx="12" cy="8" r="4" fill="#CD2E3A" />
+          <path d="M8 8 A4 4 0 0 0 16 8 Z" fill="#0047A0" />
+        </svg>
+      )
+    case 'PH':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect y="0" width="24" height="8" fill="#0038A8" />
+          <rect y="8" width="24" height="8" fill="#CE1126" />
+          <polygon points="0,0 10,8 0,16" fill="#FFFFFF" />
+          <circle cx="3.8" cy="8" r="1.5" fill="#FCD116" />
+        </svg>
+      )
+    case 'IL':
+      return (
+        <svg viewBox="0 0 24 16" className={className} aria-hidden="true">
+          <rect width="24" height="16" fill="#FFFFFF" />
+          <rect y="2" width="24" height="2.4" fill="#0038B8" />
+          <rect y="11.6" width="24" height="2.4" fill="#0038B8" />
+          <circle cx="12" cy="8" r="2.1" fill="none" stroke="#0038B8" strokeWidth="1.1" />
+        </svg>
+      )
     default:
       return (
         <span className="font-mono text-[10px] font-bold text-white">

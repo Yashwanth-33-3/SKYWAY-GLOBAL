@@ -12,6 +12,9 @@ import { Footer } from './components/Footer'
 import { InteractiveModals } from './components/InteractiveModals'
 import { PlatformPageView } from './components/PlatformPageView'
 import { ResourcesPageView } from './components/ResourcesPageView'
+import { BookDemoPage } from './components/BookDemoPage'
+import { DemoSuccessPage } from './components/DemoSuccessPage'
+import { DemoBookingPayload, loadDemoBooking } from './data/bookingStorage'
 import { COUNTRY_HUBS } from './data/countries'
 import {
   getPlatformPageByPath,
@@ -25,19 +28,31 @@ export const App: React.FC = () => {
   const [activeModal, setActiveModal] = useState<ModalType>(null)
   const [selectedCountryId, setSelectedCountryId] = useState<string>('germany')
   const [annualSalaryUSD, setAnnualSalaryUSD] = useState<number>(98000)
+  const [latestBooking, setLatestBooking] = useState<DemoBookingPayload | null>(
+    () => loadDemoBooking()
+  )
 
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(window.location.pathname || '/')
+      const fromState = loadDemoBooking()
+      if (fromState) setLatestBooking(fromState)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
-  const navigate = useCallback((route: string) => {
+  const navigate = useCallback((route: string, state?: unknown) => {
     const normalized = route.replace(/\/+$/, '') || '/'
+    if (
+      state &&
+      typeof state === 'object' &&
+      'bookingId' in (state as Record<string, unknown>)
+    ) {
+      setLatestBooking(state as DemoBookingPayload)
+    }
     if (window.location.pathname !== normalized) {
-      window.history.pushState({}, '', normalized)
+      window.history.pushState(state ?? null, '', normalized)
     }
     setCurrentPath(normalized)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -102,6 +117,18 @@ export const App: React.FC = () => {
     scrollToSection('cost-calculator')
   }
 
+  const handleOpenModal = useCallback(
+    (modal: ModalType) => {
+      if (modal === 'demo') {
+        setActiveModal(null)
+        navigate('/book-a-demo')
+        return
+      }
+      setActiveModal(modal)
+    },
+    [navigate]
+  )
+
   const handleSecondaryPlatformAction = (action: SecondaryActionType) => {
     switch (action) {
       case 'quiz':
@@ -115,13 +142,15 @@ export const App: React.FC = () => {
         break
       case 'demo':
       default:
-        setActiveModal('demo')
+        navigate('/book-a-demo')
         break
     }
   }
 
   const activePlatformPage = getPlatformPageByPath(currentPath)
   const normalizedPath = currentPath.replace(/\/+$/, '') || '/'
+  const isBookDemo = normalizedPath === '/book-a-demo'
+  const isBookDemoSuccess = normalizedPath === '/book-a-demo/success'
   const activeResourceSection: 'blog' | 'careers' | null =
     normalizedPath === '/resources/blog'
       ? 'blog'
@@ -129,12 +158,32 @@ export const App: React.FC = () => {
         ? 'careers'
         : null
 
+  if (isBookDemoSuccess) {
+    return <DemoSuccessPage booking={latestBooking} onNavigate={navigate} />
+  }
+
+  if (isBookDemo) {
+    return (
+      <>
+        <BookDemoPage onNavigate={navigate} />
+        <InteractiveModals
+          activeModal={activeModal}
+          onClose={() => setActiveModal(null)}
+          onSwitchModal={handleOpenModal}
+          onNavigate={navigate}
+          selectedCountryId={selectedCountryId}
+          annualSalaryUSD={annualSalaryUSD}
+        />
+      </>
+    )
+  }
+
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip bg-[#F8FAFC] text-[#0F1056]">
       <Navbar
         currentPath={currentPath}
         onNavigate={navigate}
-        onOpenModal={setActiveModal}
+        onOpenModal={handleOpenModal}
         onScrollToSection={scrollToSection}
       />
 
@@ -145,7 +194,7 @@ export const App: React.FC = () => {
               key={activePlatformPage.id}
               page={activePlatformPage}
               onNavigate={navigate}
-              onStartHiring={() => setActiveModal('demo')}
+              onStartHiring={() => navigate('/book-a-demo')}
               onSecondaryAction={handleSecondaryPlatformAction}
             />
           ) : activeResourceSection ? (
@@ -158,7 +207,7 @@ export const App: React.FC = () => {
           ) : (
             <div key="landing-home">
               <HeroSection
-                onOpenModal={setActiveModal}
+                onOpenModal={handleOpenModal}
                 onSelectForCalculator={handleSelectForCalculator}
               />
 
@@ -171,7 +220,7 @@ export const App: React.FC = () => {
 
               <Safeguards />
 
-              <HowItWorks onBookDemo={() => setActiveModal('demo')} />
+              <HowItWorks onBookDemo={() => navigate('/book-a-demo')} />
 
               <CostCalculatorPreview
                 selectedCountryId={selectedCountryId}
@@ -181,7 +230,7 @@ export const App: React.FC = () => {
                 onOpenFullBreakdown={() => setActiveModal('cost-breakdown')}
               />
 
-              <FinalCTA onOpenModal={setActiveModal} />
+              <FinalCTA onOpenModal={handleOpenModal} />
             </div>
           )}
         </AnimatePresence>
@@ -189,14 +238,14 @@ export const App: React.FC = () => {
 
       <Footer
         onNavigate={navigate}
-        onOpenModal={setActiveModal}
+        onOpenModal={handleOpenModal}
         onScrollToSection={scrollToSection}
       />
 
       <InteractiveModals
         activeModal={activeModal}
         onClose={() => setActiveModal(null)}
-        onSwitchModal={setActiveModal}
+        onSwitchModal={handleOpenModal}
         onNavigate={navigate}
         selectedCountryId={selectedCountryId}
         annualSalaryUSD={annualSalaryUSD}
