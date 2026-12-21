@@ -1,5 +1,5 @@
 import React from 'react'
-import { Github, Instagram, Linkedin, Youtube } from 'lucide-react'
+import { Instagram, Linkedin, Mail } from 'lucide-react'
 import { ModalType } from './Navbar'
 
 interface FooterProps {
@@ -41,12 +41,28 @@ export const Footer: React.FC<FooterProps> = ({
               countries.
             </p>
 
+            {/* Contact Section */}
+            <div className="space-y-2 pt-1">
+              <h4 className="font-display text-xs font-bold uppercase tracking-wider text-white">
+                Contact
+              </h4>
+              <a
+                href="mailto:skywayorgsupport@gmail.com"
+                className="inline-flex items-center gap-2.5 text-sm text-slate-300 hover:text-white transition-colors group"
+              >
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-[#6366F1] group-hover:border-[#6366F1]/50 group-hover:bg-[#6366F1]/20 group-hover:text-white transition-colors">
+                  <Mail className="w-3.5 h-3.5" />
+                </span>
+                <span>skywayorgsupport@gmail.com</span>
+              </a>
+            </div>
+
             <div className="space-y-3 pt-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
-                  href="https://www.linkedin.com"
+                  href="https://www.linkedin.com/company/skyway-global/"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="SKYWAY GLOBAL on LinkedIn"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white hover:border-[#6366F1]/50 hover:bg-[#6366F1]/20 transition-colors"
                 >
@@ -54,50 +70,13 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
 
                 <a
-                  href="https://x.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="SKYWAY GLOBAL on X"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white hover:border-[#6366F1]/50 hover:bg-[#6366F1]/20 transition-colors"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="w-3.5 h-3.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-
-                <a
                   href="https://www.instagram.com"
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label="SKYWAY GLOBAL on Instagram"
                   className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white hover:border-[#6366F1]/50 hover:bg-[#6366F1]/20 transition-colors"
                 >
                   <Instagram className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="https://www.youtube.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="SKYWAY GLOBAL on YouTube"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white hover:border-[#6366F1]/50 hover:bg-[#6366F1]/20 transition-colors"
-                >
-                  <Youtube className="w-4 h-4" />
-                </a>
-
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="SKYWAY GLOBAL on GitHub"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/[0.06] border border-white/10 text-slate-300 hover:text-white hover:border-[#6366F1]/50 hover:bg-[#6366F1]/20 transition-colors"
-                >
-                  <Github className="w-4 h-4" />
                 </a>
               </div>
 
