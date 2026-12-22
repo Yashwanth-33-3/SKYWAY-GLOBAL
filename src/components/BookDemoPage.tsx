@@ -50,39 +50,39 @@ export const BookDemoPage: React.FC<BookDemoPageProps> = ({ onNavigate }) => {
   return (
     <div className="min-h-screen w-full bg-[#F8FAFC] text-[#0F1056] grid grid-cols-1 lg:grid-cols-12">
       {/* Left Panel — 1/3 Showcase */}
-      <aside className="lg:col-span-4 relative overflow-hidden bg-gradient-to-b from-white via-[#F8FAFC] to-[#EEF2FF]/60 border-b lg:border-b-0 lg:border-r border-[#0F1056]/10 px-6 py-6 sm:px-8 lg:px-9 lg:py-10 flex flex-col justify-between gap-6">
-        {/* Subtle Light Mesh Glow */}
+      <aside className="lg:col-span-4 relative overflow-hidden bg-[#07082E] bg-[radial-gradient(115%_95%_at_85%_15%,rgba(99,102,241,0.26)_0%,rgba(15,16,86,0.94)_50%,#07082E_100%)] border-b lg:border-b-0 lg:border-r border-white/10 px-6 py-8 sm:px-8 lg:px-9 lg:py-10 text-white flex flex-col items-center justify-between text-center gap-6">
+        {/* Subtle Ambient Glow */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#6366F1]/10 blur-[95px]"
+          className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-[#6366F1]/25 blur-[95px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 rounded-full bg-[#0F1056]/[0.06] blur-[90px]"
+          className="pointer-events-none absolute bottom-0 right-0 h-56 w-56 rounded-full bg-cyan-400/10 blur-[90px]"
         />
 
-        <div className="relative z-10 space-y-6 lg:space-y-8">
-          {/* Top Brand + Back Link */}
-          <div className="flex items-center justify-between gap-4">
+        <div className="relative z-10 w-full flex flex-col items-center space-y-6 lg:space-y-8">
+          {/* Top Brand + Back Link (Same Line) */}
+          <div className="w-full flex items-center justify-between gap-4">
             <a
               href="/"
               onClick={(e) => {
                 e.preventDefault()
                 handleBackHome()
               }}
-              className="inline-flex items-center group"
+              className="inline-flex items-center group shrink-0"
             >
               <img
-                src="/images/logo-navbar.png"
+                src="/images/logo-footer.png"
                 alt="SKYWAY GLOBAL"
-                className="h-10 sm:h-12 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
+                className="h-14 sm:h-16 w-auto object-contain transition-opacity duration-200 group-hover:opacity-90"
               />
             </a>
 
             <button
               type="button"
               onClick={handleBackHome}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#475569] hover:text-[#0F1056] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-300 hover:text-white transition-colors shrink-0 whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to site</span>
@@ -90,24 +90,24 @@ export const BookDemoPage: React.FC<BookDemoPageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Informative Graphic (Desktop Showcase) */}
-          <div className="hidden lg:block">
+          <div className="hidden lg:block w-full max-w-md mx-auto text-left">
             <DemoSidebarGraphic />
           </div>
 
-          {/* Eyebrow, Headline & 3 Emerald Check Highlights */}
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-white border border-[#0F1056]/10 px-3.5 py-1.5 shadow-sm">
+          {/* Eyebrow, Headline & 3 Emerald Check Highlights (Centered) */}
+          <div className="flex flex-col items-center text-center space-y-4">
+            <div className="inline-flex items-center justify-center gap-2 rounded-full bg-white/[0.08] border border-white/15 px-3.5 py-1.5">
               <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" />
-              <span className="font-instrument text-[11px] font-semibold uppercase tracking-wider text-[#0F1056]">
+              <span className="font-instrument text-[11px] font-semibold uppercase tracking-wider text-indigo-200">
                 ✦ PERSONALIZED PLATFORM WALKTHROUGH
               </span>
             </div>
 
-            <h1 className="font-display text-2xl sm:text-3xl lg:text-[1.85rem] font-extrabold tracking-tight text-[#0F1056] leading-[1.28]">
+            <h1 className="font-display text-2xl sm:text-3xl lg:text-[1.85rem] font-extrabold tracking-tight text-white leading-[1.28]">
               See How Borderless Hiring Works in Practice
             </h1>
 
-            <ul className="hidden sm:grid lg:grid-cols-1 sm:grid-cols-3 lg:gap-3 gap-2.5 pt-1">
+            <ul className="hidden sm:flex flex-col items-center gap-2.5 pt-1">
               {[
                 'Live walkthrough of EOR, Global Payroll & Skyway AI',
                 'Custom landed-cost breakdown for your target countries',
@@ -115,9 +115,9 @@ export const BookDemoPage: React.FC<BookDemoPageProps> = ({ onNavigate }) => {
               ].map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-2.5 text-xs sm:text-[13px] text-[#475569] leading-relaxed"
+                  className="inline-flex items-center justify-center gap-2 text-xs sm:text-[13px] text-slate-300 leading-relaxed"
                 >
-                  <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#10B981] shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -125,12 +125,12 @@ export const BookDemoPage: React.FC<BookDemoPageProps> = ({ onNavigate }) => {
           </div>
         </div>
 
-        {/* Bottom Trust Strip */}
-        <div className="hidden lg:flex relative z-10 items-center justify-between pt-5 border-t border-[#0F1056]/10 font-instrument text-xs font-medium text-[#475569]">
+        {/* Bottom Trust Strip (Centered) */}
+        <div className="hidden lg:flex relative z-10 w-full items-center justify-center gap-3 pt-5 border-t border-white/10 font-instrument text-xs font-medium text-slate-300">
           <span>120+ Countries</span>
-          <span className="text-slate-300">·</span>
+          <span className="text-white/25">·</span>
           <span>48h Onboarding</span>
-          <span className="text-slate-300">·</span>
+          <span className="text-white/25">·</span>
           <span>$0 Salary Deposits</span>
         </div>
       </aside>
