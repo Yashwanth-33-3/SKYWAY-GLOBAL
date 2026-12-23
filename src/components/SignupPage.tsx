@@ -7,6 +7,7 @@ import {
   Eye,
   EyeOff,
   Loader2,
+  Mail,
   UserCheck,
 } from 'lucide-react'
 import {
@@ -15,9 +16,12 @@ import {
   GoogleGIcon,
   TermsAgreementRow,
 } from './AuthShell'
+import { isEmailRegistered, registerAccount } from '../data/authStorage'
 import { AuthRole } from './LoginPage'
 
 interface SignupPageProps {
+  initialEmail?: string
+  initialRole?: AuthRole
   onNavigate: (route: string) => void
 }
 
@@ -27,12 +31,49 @@ function isValidEmail(val: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val.trim())
 }
 
-export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
+const EmployeeInviteNotice: React.FC<{ boxed?: boolean }> = ({
+  boxed = false,
+}) => (
+  <div
+    className={`flex items-center gap-3.5 text-left ${
+      boxed
+        ? 'rounded-2xl border-2 border-[#0F1056]/[0.12] bg-[#F8FAFC] p-4'
+        : 'pt-4 border-t border-[#0F1056]/10'
+    }`}
+  >
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#0F1056]/15 bg-white text-[#64748B]">
+      <Mail className="w-4 h-4" strokeWidth={1.75} />
+    </div>
+    <div className="min-w-0">
+      <div className="text-sm font-semibold text-[#0F1056] leading-snug">
+        Are you an employee? Check your{' '}
+        <a
+          href="https://mail.google.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#6366F1] hover:text-[#4F46E5] underline underline-offset-2 transition-colors"
+        >
+          inbox
+        </a>
+      </div>
+      <p className="mt-0.5 text-xs text-[#64748B] leading-relaxed">
+        Your employer will send you an email invitation to sign up
+      </p>
+    </div>
+  </div>
+)
+
+export const SignupPage: React.FC<SignupPageProps> = ({
+  initialEmail = '',
+  initialRole = 'company',
+  onNavigate,
+}) => {
   const [step, setStep] = useState<SignupStep>('email')
-  const [role, setRole] = useState<AuthRole>('company')
-  const [email, setEmail] = useState('')
+  const [role, setRole] = useState<AuthRole>(initialRole)
+  const [email, setEmail] = useState(initialEmail)
   const [emailTouched, setEmailTouched] = useState(false)
   const [emailError, setEmailError] = useState<string | undefined>()
+  const [alreadyExists, setAlreadyExists] = useState(false)
   const [agreedTerms, setAgreedTerms] = useState(false)
   const [termsError, setTermsError] = useState<string | undefined>()
 
@@ -60,6 +101,7 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
 
   const handleEmailChange = (val: string) => {
     setEmail(val)
+    setAlreadyExists(false)
     if (emailTouched) {
       setEmailError(
         isValidEmail(val) ? undefined : 'Enter a valid work email address.'
@@ -99,6 +141,13 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
     }
 
     if (!valid) return
+
+    if (isEmailRegistered(email)) {
+      setAlreadyExists(true)
+      setEmailError('An account with this work email is already registered.')
+      return
+    }
+
     setStep('setup')
   }
 
@@ -112,6 +161,12 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
       setSetupError('Password must be at least 8 characters.')
       return
     }
+    registerAccount({
+      email,
+      password,
+      fullName,
+      role,
+    })
     setSetupError(undefined)
     setAuthMethod('email')
     setStep('authenticated')
@@ -191,16 +246,31 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Floating-Label Work Email Input */}
-            <FloatingInput
-              id="signup-work-email"
-              label="Enter work email *"
-              type="email"
-              value={email}
-              onChange={handleEmailChange}
-              placeholder="name@company.com"
-              autoComplete="email"
-              error={emailError}
-            />
+            <div>
+              <FloatingInput
+                id="signup-work-email"
+                label="Enter work email *"
+                type="email"
+                value={email}
+                onChange={handleEmailChange}
+                placeholder="name@company.com"
+                autoComplete="email"
+                error={emailError}
+              />
+              {alreadyExists && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(
+                      `/login?email=${encodeURIComponent(email.trim())}&from=signup`
+                    )
+                  }
+                  className="mt-1.5 text-xs font-semibold text-[#6366F1] hover:text-[#4F46E5] transition-colors"
+                >
+                  Log in with this email instead →
+                </button>
+              )}
+            </div>
 
             {/* Terms Agreement Checkbox */}
             <TermsAgreementRow
@@ -221,6 +291,8 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
             >
               Continue
             </button>
+
+            <EmployeeInviteNotice />
           </motion.form>
         )}
 
@@ -274,56 +346,73 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
               </button>
             </div>
 
-            <FloatingInput
-              id="signup-full-name"
-              label="Full name *"
-              type="text"
-              value={fullName}
-              onChange={(val) => {
-                setFullName(val)
-                if (setupError) setSetupError(undefined)
-              }}
-              placeholder="Alex Morgan"
-              autoComplete="name"
-            />
-
-            <FloatingInput
-              id="signup-password"
-              label="Create password *"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(val) => {
-                setPassword(val)
-                if (setupError) setSetupError(undefined)
-              }}
-              placeholder="At least 8 characters"
-              autoComplete="new-password"
-              rightSlot={
+            {role === 'talent' ? (
+              <div className="space-y-4 pt-1">
+                <EmployeeInviteNotice boxed />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="p-1 text-[#64748B] hover:text-[#0F1056] transition-colors"
+                  onClick={() => onNavigate('/login?role=talent')}
+                  className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all active:scale-[0.99]"
                 >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" />
-                  ) : (
-                    <Eye className="w-4 h-4" />
-                  )}
+                  Go to Talent / Employee Login
                 </button>
-              }
-            />
+              </div>
+            ) : (
+              <>
+                <FloatingInput
+                  id="signup-full-name"
+                  label="Full name *"
+                  type="text"
+                  value={fullName}
+                  onChange={(val) => {
+                    setFullName(val)
+                    if (setupError) setSetupError(undefined)
+                  }}
+                  placeholder="Alex Morgan"
+                  autoComplete="name"
+                />
 
-            {setupError && (
-              <p className="text-xs text-rose-600">{setupError}</p>
+                <FloatingInput
+                  id="signup-password"
+                  label="Create password *"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(val) => {
+                    setPassword(val)
+                    if (setupError) setSetupError(undefined)
+                  }}
+                  placeholder="At least 8 characters"
+                  autoComplete="new-password"
+                  rightSlot={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={
+                        showPassword ? 'Hide password' : 'Show password'
+                      }
+                      className="p-1 text-[#64748B] hover:text-[#0F1056] transition-colors"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  }
+                />
+
+                {setupError && (
+                  <p className="text-xs text-rose-600">{setupError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all active:scale-[0.99]"
+                >
+                  Create Account
+                </button>
+              </>
             )}
-
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all active:scale-[0.99]"
-            >
-              Create Account
-            </button>
           </motion.form>
         )}
 
@@ -354,17 +443,42 @@ export const SignupPage: React.FC<SignupPageProps> = ({ onNavigate }) => {
                     ? 'Google Workspace SSO'
                     : email || 'your work account'}
                 </span>
-                .
+                .{' '}
+                {authMethod === 'email' &&
+                  'Use your registered email and password to sign in.'}
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
-              className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all"
-            >
-              Back to Home
-            </button>
+            {authMethod === 'email' ? (
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onNavigate(
+                      `/login?email=${encodeURIComponent(email.trim())}&role=${role}&from=signup`
+                    )
+                  }
+                  className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all"
+                >
+                  Log in now
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/')}
+                  className="w-full rounded-xl border border-[#0F1056]/15 bg-[#F8FAFC] hover:bg-slate-100 py-3 text-xs sm:text-sm font-semibold text-[#0F1056] transition-colors"
+                >
+                  Back to Home
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onNavigate('/')}
+                className="w-full rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all"
+              >
+                Back to Home
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

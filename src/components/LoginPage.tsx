@@ -9,7 +9,13 @@ import {
   KeyRound,
   Loader2,
   UserCheck,
+  UserPlus,
 } from 'lucide-react'
+import {
+  findRegisteredAccount,
+  isEmailRegistered,
+  verifyAccountCredentials,
+} from '../data/authStorage'
 import {
   AuthShell,
   FloatingInput,
@@ -18,10 +24,18 @@ import {
 } from './AuthShell'
 
 export type AuthRole = 'company' | 'talent'
-type LoginView = 'email' | 'password' | 'otp' | 'forgot' | 'authenticated'
+type LoginView =
+  | 'email'
+  | 'unregistered'
+  | 'password'
+  | 'otp'
+  | 'forgot'
+  | 'authenticated'
 
 interface LoginPageProps {
   initialRole?: AuthRole
+  initialEmail?: string
+  startAtPassword?: boolean
   initialView?: 'login' | 'forgot-password'
   onNavigate: (route: string) => void
 }
@@ -32,18 +46,30 @@ function isValidEmail(val: string): boolean {
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   initialRole = 'company',
+  initialEmail = '',
+  startAtPassword = false,
   initialView = 'login',
   onNavigate,
 }) => {
+  const canStartAtPassword = Boolean(
+    startAtPassword && initialEmail && isEmailRegistered(initialEmail)
+  )
   const [role, setRole] = useState<AuthRole>(initialRole)
   const [view, setView] = useState<LoginView>(
-    initialView === 'forgot-password' ? 'forgot' : 'email'
+    initialView === 'forgot-password'
+      ? 'forgot'
+      : canStartAtPassword
+        ? 'password'
+        : 'email'
   )
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(initialEmail)
   const [emailTouched, setEmailTouched] = useState(false)
   const [emailError, setEmailError] = useState<string | undefined>()
-  const [agreedTerms, setAgreedTerms] = useState(false)
+  const [agreedTerms, setAgreedTerms] = useState(canStartAtPassword)
   const [termsError, setTermsError] = useState<string | undefined>()
+  const [accountName, setAccountName] = useState<string>(
+    () => findRegisteredAccount(initialEmail)?.fullName || ''
+  )
 
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -62,6 +88,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   useEffect(() => {
     setRole(initialRole)
   }, [initialRole])
+
+  useEffect(() => {
+    if (initialEmail) {
+      setEmail(initialEmail)
+      if (startAtPassword && isEmailRegistered(initialEmail)) {
+        setAgreedTerms(true)
+        setPassword('')
+        setPasswordError(undefined)
+        setAccountName(findRegisteredAccount(initialEmail)?.fullName || '')
+        setView('password')
+      }
+    }
+  }, [initialEmail, startAtPassword])
 
   useEffect(() => {
     if (initialView === 'forgot-password') {
@@ -135,16 +174,36 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
 
     if (!valid) return
+
+    const registeredAcc = findRegisteredAccount(email)
+    if (!registeredAcc) {
+      setView('unregistered')
+      return
+    }
+
+    setAccountName(registeredAcc.fullName)
+    setRole(registeredAcc.role)
     setView('password')
   }
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (password.trim().length < 6) {
-      setPasswordError('Password must be at least 6 characters.')
+    if (!password) {
+      setPasswordError('Please enter your password.')
+      return
+    }
+    const result = verifyAccountCredentials(email, password)
+    if (!result.valid) {
+      setPasswordError(
+        'Incorrect password. Please try again or reset your password.'
+      )
       return
     }
     setPasswordError(undefined)
+    if (result.account) {
+      setAccountName(result.account.fullName)
+      setRole(result.account.role)
+    }
     setAuthMethod('email')
     setView('authenticated')
   }
@@ -312,6 +371,60 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </motion.form>
         )}
 
+        {/* Unregistered Email Prompt -> Sign Up */}
+        {view === 'unregistered' && (
+          <motion.div
+            key="login-step-unregistered"
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="space-y-5"
+          >
+            <div className="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-[#6366F1]/25 px-3 py-1">
+              <UserPlus className="w-3.5 h-3.5 text-[#6366F1]" />
+              <span className="font-instrument text-[11px] font-semibold uppercase tracking-wider text-[#6366F1]">
+                Account Not Registered
+              </span>
+            </div>
+
+            <div>
+              <h1 className="font-display text-2xl sm:text-[1.85rem] font-extrabold leading-[1.28] tracking-tight text-[#0F1056]">
+                No account found for this email
+              </h1>
+              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                We couldn&apos;t find a SKYWAY GLOBAL account for{' '}
+                <span className="text-[#0F1056] font-semibold break-all">
+                  {email}
+                </span>
+                . Create a new account first, then log in with your email and
+                password.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                onNavigate(
+                  `/signup?email=${encodeURIComponent(email.trim())}&role=${role}`
+                )
+              }
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#6366F1] hover:bg-[#5254e6] py-3.5 px-5 text-sm sm:text-base font-semibold text-white shadow-[0_12px_32px_-8px_rgba(99,102,241,0.55)] transition-all active:scale-[0.99]"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Create a new account</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setView('email')}
+              className="w-full rounded-xl border border-[#0F1056]/15 bg-[#F8FAFC] hover:bg-slate-100 py-3 text-xs sm:text-sm font-semibold text-[#0F1056] transition-colors"
+            >
+              Try a different email
+            </button>
+          </motion.div>
+        )}
+
         {/* Step 2 — Password Verification */}
         {view === 'password' && (
           <motion.form
@@ -437,7 +550,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           >
             <div>
               <h1 className="font-display text-2xl sm:text-[1.85rem] font-extrabold leading-[1.28] tracking-tight text-[#0F1056]">
-                Check your inbox
+                Check your{' '}
+                <a
+                  href="https://mail.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#6366F1] hover:text-[#4F46E5] underline underline-offset-4 transition-colors"
+                >
+                  inbox
+                </a>
               </h1>
               <p className="mt-1.5 text-sm text-[#475569]">
                 We sent a 6-digit one-time code to{' '}
@@ -537,7 +658,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <div className="text-sm text-emerald-950">
                     Reset link sent to{' '}
                     <span className="font-semibold text-[#0F1056]">{email}</span>.
-                    Check your inbox to finish resetting your password.
+                    Check your{' '}
+                    <a
+                      href="https://mail.google.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#6366F1] hover:text-[#4F46E5] underline underline-offset-2 transition-colors"
+                    >
+                      inbox
+                    </a>{' '}
+                    to finish resetting your password.
                   </div>
                 </div>
 
@@ -574,7 +704,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold leading-[1.28] text-[#0F1056]">
-                Welcome to {portalLabel}
+                {accountName
+                  ? `Welcome back, ${accountName}!`
+                  : `Welcome to ${portalLabel}`}
               </h1>
               <p className="mt-2 text-sm text-[#475569] leading-relaxed">
                 Signed in via{' '}

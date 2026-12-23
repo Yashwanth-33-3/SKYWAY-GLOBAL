@@ -183,7 +183,16 @@ export const DemoConfirmationCard: React.FC<DemoConfirmationCardProps> = ({
             01 / Calendar Invite
           </div>
           <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-            Check your mail inbox for the meeting link.
+            Check your mail{' '}
+            <a
+              href="https://mail.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#6366F1] hover:text-[#4F46E5] underline underline-offset-2 transition-colors"
+            >
+              inbox
+            </a>{' '}
+            for the meeting link.
           </p>
         </div>
 

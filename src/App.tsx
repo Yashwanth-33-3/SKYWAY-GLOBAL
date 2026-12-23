@@ -169,10 +169,11 @@ export const App: React.FC = () => {
   const isLogin = normalizedPath === '/login'
   const isForgotPassword = normalizedPath === '/forgot-password'
   const isSignup = normalizedPath === '/signup'
+  const searchParams = new URLSearchParams(currentSearch)
   const loginRole =
-    new URLSearchParams(currentSearch).get('role') === 'talent'
-      ? 'talent'
-      : 'company'
+    searchParams.get('role') === 'talent' ? 'talent' : 'company'
+  const authEmail = searchParams.get('email') || ''
+  const fromSignup = searchParams.get('from') === 'signup'
   const activeResourceSection: 'blog' | 'careers' | null =
     normalizedPath === '/resources/blog'
       ? 'blog'
@@ -184,6 +185,8 @@ export const App: React.FC = () => {
     return (
       <LoginPage
         initialRole={loginRole}
+        initialEmail={authEmail}
+        startAtPassword={fromSignup}
         initialView={isForgotPassword ? 'forgot-password' : 'login'}
         onNavigate={navigate}
       />
@@ -191,7 +194,13 @@ export const App: React.FC = () => {
   }
 
   if (isSignup) {
-    return <SignupPage onNavigate={navigate} />
+    return (
+      <SignupPage
+        initialEmail={authEmail}
+        initialRole={loginRole}
+        onNavigate={navigate}
+      />
+    )
   }
 
   if (isBookDemoSuccess) {
