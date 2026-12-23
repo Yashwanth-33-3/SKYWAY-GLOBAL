@@ -9,6 +9,7 @@ export interface DemoFormData {
   lastName: string
   companySize: string
   countryCode: string
+  phoneCountryCode: string
   website: string
   dialCode: string
   phone: string
@@ -63,6 +64,14 @@ export const StepOneForm: React.FC<StepOneFormProps> = ({
       DEMO_COUNTRIES.find((c) => c.code === formData.countryCode) ||
       DEMO_COUNTRIES[0],
     [formData.countryCode]
+  )
+
+  const selectedDialCountry = useMemo(
+    () =>
+      DEMO_COUNTRIES.find((c) => c.code === formData.phoneCountryCode) ||
+      DEMO_COUNTRIES.find((c) => c.dialCode === formData.dialCode) ||
+      selectedCountry,
+    [formData.phoneCountryCode, formData.dialCode, selectedCountry]
   )
 
   const filteredCountries = useMemo(() => {
@@ -128,6 +137,7 @@ export const StepOneForm: React.FC<StepOneFormProps> = ({
     onChange({
       ...formData,
       countryCode: code,
+      phoneCountryCode: code,
       dialCode: match ? match.dialCode : formData.dialCode,
     })
     setErrors((prev) => ({ ...prev, countryCode: undefined }))
@@ -440,7 +450,7 @@ export const StepOneForm: React.FC<StepOneFormProps> = ({
               className="h-full inline-flex items-center gap-2 rounded-l-xl border-r border-[#0F1056]/10 bg-white/80 px-3.5 py-3 font-instrument text-xs font-semibold text-[#0F1056] hover:bg-white transition-colors"
             >
               <CountryFlag
-                code={selectedCountry.code}
+                code={selectedDialCountry.code}
                 className="w-4 h-3 rounded-[2px] shrink-0 overflow-hidden shadow-sm ring-1 ring-[#0F1056]/15"
               />
               <span>{formData.dialCode}</span>
@@ -454,12 +464,15 @@ export const StepOneForm: React.FC<StepOneFormProps> = ({
                     key={`dial-${country.code}`}
                     type="button"
                     onClick={() => {
-                      updateField('dialCode', country.dialCode)
+                      onChange({
+                        ...formData,
+                        dialCode: country.dialCode,
+                        phoneCountryCode: country.code,
+                      })
                       setDialOpen(false)
                     }}
                     className={`w-full flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs transition-colors ${
-                      formData.dialCode === country.dialCode &&
-                      country.code === selectedCountry.code
+                      country.code === selectedDialCountry.code
                         ? 'bg-[#6366F1]/10 text-[#0F1056] font-semibold'
                         : 'text-[#475569] hover:bg-[#F8FAFC] hover:text-[#0F1056]'
                     }`}

@@ -20,6 +20,7 @@ export const BookDemoPage: React.FC<BookDemoPageProps> = ({ onNavigate }) => {
     lastName: '',
     companySize: '',
     countryCode: 'US',
+    phoneCountryCode: 'US',
     website: '',
     dialCode: '+1',
     phone: '',

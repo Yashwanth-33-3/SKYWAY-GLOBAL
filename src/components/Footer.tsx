@@ -220,10 +220,28 @@ export const Footer: React.FC<FooterProps> = ({
                 <li>
                   <button
                     type="button"
-                    onClick={() => onOpenModal('login')}
+                    onClick={() => onNavigate('/login?role=company')}
                     className="text-left hover:text-white transition-colors"
                   >
-                    Workspace Login
+                    Company Login
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/login?role=talent')}
+                    className="text-left hover:text-white transition-colors"
+                  >
+                    Talent / Employee Login
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/signup')}
+                    className="text-left hover:text-white transition-colors"
+                  >
+                    Create Account
                   </button>
                 </li>
               </ul>

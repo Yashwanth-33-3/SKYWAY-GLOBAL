@@ -14,6 +14,8 @@ import { PlatformPageView } from './components/PlatformPageView'
 import { ResourcesPageView } from './components/ResourcesPageView'
 import { BookDemoPage } from './components/BookDemoPage'
 import { DemoSuccessPage } from './components/DemoSuccessPage'
+import { LoginPage } from './components/LoginPage'
+import { SignupPage } from './components/SignupPage'
 import { DemoBookingPayload, loadDemoBooking } from './data/bookingStorage'
 import { COUNTRY_HUBS } from './data/countries'
 import {
@@ -25,6 +27,9 @@ export const App: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(
     () => window.location.pathname || '/'
   )
+  const [currentSearch, setCurrentSearch] = useState<string>(
+    () => window.location.search || ''
+  )
   const [activeModal, setActiveModal] = useState<ModalType>(null)
   const [selectedCountryId, setSelectedCountryId] = useState<string>('germany')
   const [annualSalaryUSD, setAnnualSalaryUSD] = useState<number>(98000)
@@ -35,6 +40,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     const onPopState = () => {
       setCurrentPath(window.location.pathname || '/')
+      setCurrentSearch(window.location.search || '')
       const fromState = loadDemoBooking()
       if (fromState) setLatestBooking(fromState)
     }
@@ -43,7 +49,10 @@ export const App: React.FC = () => {
   }, [])
 
   const navigate = useCallback((route: string, state?: unknown) => {
-    const normalized = route.replace(/\/+$/, '') || '/'
+    const [rawPath, rawQuery] = route.split('?')
+    const normalized = rawPath.replace(/\/+$/, '') || '/'
+    const nextSearch = rawQuery ? `?${rawQuery}` : ''
+    const fullUrl = `${normalized}${nextSearch}`
     if (
       state &&
       typeof state === 'object' &&
@@ -51,10 +60,11 @@ export const App: React.FC = () => {
     ) {
       setLatestBooking(state as DemoBookingPayload)
     }
-    if (window.location.pathname !== normalized) {
-      window.history.pushState(state ?? null, '', normalized)
+    if (`${window.location.pathname}${window.location.search}` !== fullUrl) {
+      window.history.pushState(state ?? null, '', fullUrl)
     }
     setCurrentPath(normalized)
+    setCurrentSearch(nextSearch)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [])
 
@@ -124,6 +134,11 @@ export const App: React.FC = () => {
         navigate('/book-a-demo')
         return
       }
+      if (modal === 'login') {
+        setActiveModal(null)
+        navigate('/login')
+        return
+      }
       setActiveModal(modal)
     },
     [navigate]
@@ -151,12 +166,33 @@ export const App: React.FC = () => {
   const normalizedPath = currentPath.replace(/\/+$/, '') || '/'
   const isBookDemo = normalizedPath === '/book-a-demo'
   const isBookDemoSuccess = normalizedPath === '/book-a-demo/success'
+  const isLogin = normalizedPath === '/login'
+  const isForgotPassword = normalizedPath === '/forgot-password'
+  const isSignup = normalizedPath === '/signup'
+  const loginRole =
+    new URLSearchParams(currentSearch).get('role') === 'talent'
+      ? 'talent'
+      : 'company'
   const activeResourceSection: 'blog' | 'careers' | null =
     normalizedPath === '/resources/blog'
       ? 'blog'
       : normalizedPath === '/resources/careers'
         ? 'careers'
         : null
+
+  if (isLogin || isForgotPassword) {
+    return (
+      <LoginPage
+        initialRole={loginRole}
+        initialView={isForgotPassword ? 'forgot-password' : 'login'}
+        onNavigate={navigate}
+      />
+    )
+  }
+
+  if (isSignup) {
+    return <SignupPage onNavigate={navigate} />
+  }
 
   if (isBookDemoSuccess) {
     return <DemoSuccessPage booking={latestBooking} onNavigate={navigate} />
